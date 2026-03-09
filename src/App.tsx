@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   DndContext,
   closestCorners,
@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 
 import { CSS } from '@dnd-kit/utilities';
+
 
 type Priority = 'baja' | 'media' | 'alta';
 type Task = { 
@@ -48,12 +49,19 @@ const INITIAL_DATA: Columns = {
 };
 
 export default function App() {
-  const [columns, setColumns] = useState<Columns>(INITIAL_DATA);
-
+  // Intentamos cargar datos previos, si no existen usamos INITIAL_DATA
+  const [columns, setColumns] = useState<Columns>(() => {
+    const saved = localStorage.getItem('kanban-data');
+    return saved ? JSON.parse(saved) : INITIAL_DATA;
+  });
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    
   );
+  useEffect(() => {
+    localStorage.setItem('kanban-data', JSON.stringify(columns));
+  }, [columns]); 
 
   const findContainer = (id: string) => {
     if (id in columns) return id;
